@@ -13,7 +13,7 @@
 # ---------------------------------------------------------------- frontend ---
 # Pinned to the Node 22 line the CI/release workflows use. On the build platform
 # only; the frontend static export is architecture-independent.
-FROM --platform=$BUILDPLATFORM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS web
+FROM --platform=$BUILDPLATFORM docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS web
 ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
@@ -26,7 +26,7 @@ RUN npm run build:static
 # GOTOOLCHAIN=local, so a floating 1.26 tag that lags go.mod fails the build;
 # bump this together with the go line in go.mod. The binary is CGO-free, so this
 # stage runs on the build platform and cross-compiles to $TARGETARCH without QEMU.
-FROM --platform=$BUILDPLATFORM golang:1.26.11-bookworm@sha256:ea47ee45f1284d60f9cc09cb2c3bb4f508c256b640bd8bb30342ff13d1adcb52 AS build
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.26.11-bookworm@sha256:ea47ee45f1284d60f9cc09cb2c3bb4f508c256b640bd8bb30342ff13d1adcb52 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -69,7 +69,7 @@ RUN ARTEX_SKIP_FRONTEND=1 \
 #
 # sqlmap has no release binaries: it is a shallow clone of a pinned tag, checked
 # against the expected commit, which is the same idea.
-FROM --platform=$BUILDPLATFORM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS tools
+FROM --platform=$BUILDPLATFORM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS tools
 ARG TARGETARCH
 ARG NUCLEI_VERSION=v3.11.1
 ARG NUCLEI_SHA256_AMD64=ea63d4ae232808cd7c6bc00d0142428e231fab59dae01042246097d195835ab6
@@ -160,7 +160,7 @@ RUN set -eux; \
     test "$count" -gt 10000
 
 # ---------------------------------------------------------------- runtime ---
-FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+FROM docker.io/library/python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
 ARG TARGETARCH
 ARG ARTEX_VERSION=dev
 ARG ARTEX_REVISION=
