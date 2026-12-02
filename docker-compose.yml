@@ -154,6 +154,7 @@ services:
     profiles: ["build-only"]
 
 networks:
+  default: {}
   runner-net:
     internal: true
   egress-net:
